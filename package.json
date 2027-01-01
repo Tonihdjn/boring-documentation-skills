@@ -1,0 +1,14 @@
+{
+  "name": "boring-documentation-skills",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Self-contained Agent Skills for generating Assessment, LLD, MOP, and Documentation in Word (.docx) and PDF (.pdf) formats with Grill-Me discovery.",
+  "scripts": {
+    "sync": "node tools/sync-skills.mjs",
+    "sync:check": "node tools/sync-skills.mjs --check",
+    "validate": "node tools/validate-skills.mjs",
+    "test": "node tools/validate-skills.mjs --export-test"
+  },
+  "license": "MIT"
+}
