@@ -11,6 +11,7 @@ export const PINNED_DEPS = {
   marked: "^15.0.0",
   "js-yaml": "^4.1.0",
   jszip: "^3.10.1",
+  mermaid: "10.9.3",
 };
 
 function getDepsHash() {
@@ -65,17 +66,26 @@ export function ensureDeps({ quiet = false } = {}) {
     );
   }
 
-  const npmBin = process.platform === "win32" ? "npm.cmd" : "npm";
-  const result = spawnSync(
-    npmBin,
-    ["install", "--no-audit", "--no-fund", "--loglevel=error"],
-    {
-      cwd: cacheDir,
-      stdio: quiet ? "pipe" : "inherit",
-      shell: process.platform === "win32",
-      encoding: "utf8",
-    }
-  );
+  const result =
+    process.platform === "win32"
+      ? spawnSync(
+          process.env.ComSpec || "cmd.exe",
+          ["/d", "/s", "/c", "npm.cmd", "install", "--no-audit", "--no-fund", "--loglevel=error"],
+          {
+            cwd: cacheDir,
+            stdio: quiet ? "pipe" : "inherit",
+            encoding: "utf8",
+          }
+        )
+      : spawnSync(
+          "npm",
+          ["install", "--no-audit", "--no-fund", "--loglevel=error"],
+          {
+            cwd: cacheDir,
+            stdio: quiet ? "pipe" : "inherit",
+            encoding: "utf8",
+          }
+        );
 
   if (result.error) {
     throw new Error(
@@ -176,6 +186,14 @@ export async function loadDeps({ quiet = false } = {}) {
     throw new Error("Failed to resolve 'jszip' constructor export.");
   }
 
-  cachedDeps = { docx, marked, yaml, JSZip, cacheDir };
+  const mermaidBundlePath = path.join(
+    cacheDir,
+    "node_modules",
+    "mermaid",
+    "dist",
+    "mermaid.min.js"
+  );
+
+  cachedDeps = { docx, marked, yaml, JSZip, cacheDir, mermaidBundlePath };
   return cachedDeps;
 }

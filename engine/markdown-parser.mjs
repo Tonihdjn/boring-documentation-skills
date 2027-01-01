@@ -607,6 +607,30 @@ export function parseDocument(markdown, mdPath, { marked, yaml, cliBranding = {}
   };
 }
 
+export function collectMermaidBlocks(blocks = []) {
+  const out = [];
+  let index = 0;
+  const walk = (list = []) => {
+    for (const b of list) {
+      if (!b) continue;
+      if (b.type === "mermaid") {
+        index += 1;
+        out.push({ index, code: b.code || "" });
+      }
+      if (Array.isArray(b.blocks)) {
+        walk(b.blocks);
+      }
+      if (Array.isArray(b.items)) {
+        for (const it of b.items) {
+          walk(it.children || []);
+        }
+      }
+    }
+  };
+  walk(blocks);
+  return out;
+}
+
 export function auditDocument(parsed, mdPath) {
   const errors = [];
   const warnings = [];

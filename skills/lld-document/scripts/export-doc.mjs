@@ -5,10 +5,11 @@ import path from "node:path";
 import { loadDeps } from "./deps.mjs";
 import {
   auditDocument,
+  collectMermaidBlocks,
   loadBrandingFile,
   parseDocument,
 } from "./markdown-parser.mjs";
-import { renderMermaidBlock } from "./mermaid-renderer.mjs";
+import { renderMermaidBlocks } from "./mermaid-renderer.mjs";
 import { buildDocxBuffer } from "./docx-builder.mjs";
 import { detectTemplateFeatures, mergeWithTemplate } from "./template-merger.mjs";
 import {
@@ -158,7 +159,7 @@ async function main() {
     return;
   }
 
-  const { docx, marked, yaml, JSZip } = await loadDeps({ quiet: args.json });
+  const { docx, marked, yaml, JSZip, mermaidBundlePath } = await loadDeps({ quiet: args.json });
 
   if (args.createTemplate) {
     const out = await writeSampleTemplate(args.createTemplate, { docx });
@@ -236,18 +237,17 @@ async function main() {
   const mermaidImages = new Map();
 
   try {
-    // Render Mermaid diagrams if mmdc is available
-    let mIdx = 0;
-    for (const blk of parsed.blocks) {
-      if (blk.type === "mermaid") {
-        mIdx += 1;
-        const res = renderMermaidBlock(blk.code, path.join(tmpDir, "mermaid"), mIdx);
-        if (res.ok && res.pngPath) {
-          mermaidImages.set(mIdx, res.pngPath);
-        } else if (res.warning) {
-          warnings.push(res.warning);
-        }
+    // Render Mermaid diagrams into high-DPI monochrome PNGs (headless browser + local mermaid.js, fallback mmdc)
+    const mermaidBlocks = collectMermaidBlocks(parsed.blocks);
+    if (mermaidBlocks.length > 0) {
+      const mRes = await renderMermaidBlocks(mermaidBlocks, path.join(tmpDir, "mermaid"), {
+        mermaidBundlePath,
+        branding: parsed.metadata.branding,
+      });
+      for (const [idx, pngPath] of mRes.images.entries()) {
+        mermaidImages.set(idx, pngPath);
       }
+      warnings.push(...mRes.warnings);
     }
 
     const wantLibreOfficePdf =

@@ -58,10 +58,13 @@ Every skill follows a strict 6-phase workflow:
 
 ## Zero-Pollution Node.js Export Engine
 
-The exporter runs on Node.js (18+) and automatically installs its runtime dependencies (`docx`, `marked`, `js-yaml`, `jszip`) into your OS cache directory on first run — never into your project's `node_modules/` or `.agents/skills/`:
+The exporter runs on Node.js (18+) and automatically installs its runtime dependencies (`docx`, `marked`, `js-yaml`, `jszip`, `mermaid@10.9.3`) into your OS cache directory on first run — never into your project's `node_modules/` or `.agents/skills/`:
 - **Windows**: `%LOCALAPPDATA%\boring-docs-exporter\<hash>\`
 - **macOS/Linux**: `~/.cache/boring-docs-exporter/<hash>/`
 - Override with `BORING_DOCS_CACHE_DIR`.
+
+**Mermaid diagrams (` ```mermaid `):**
+- Automatically rendered offline into high-DPI **monochrome PNGs** (embedded in both `.docx` and `.pdf`) using the cached local `mermaid.min.js` bundle and system Chrome/Edge headless — no separate `mmdc` / Mermaid CLI installation required (`mmdc` is kept as a secondary fallback, and code blocks as final fallback if no browser is available).
 
 **PDF rendering engines:**
 - **With `--template <file.docx>` + LibreOffice installed**: Converts the merged `.docx` directly to `.pdf` via `soffice --headless` for 1:1 visual fidelity with your corporate Word template.

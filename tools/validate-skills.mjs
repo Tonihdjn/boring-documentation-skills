@@ -354,6 +354,13 @@ async function runExportTests(skills, JSZip, { marked, yaml }) {
       const defZip = await JSZip.loadAsync(fs.readFileSync(docxOut));
       const defXml = await defZip.file("word/document.xml").async("string");
       assertBorderlessCoverTable(defXml, `${skill}:template.docx`);
+      if (skill === "lld-document") {
+        const mediaPngs = Object.keys(defZip.files).filter(
+          (f) => /^word\/media\/.*\.png$/i.test(f) && !defZip.files[f].dir
+        );
+        assert(mediaPngs.length >= 1, "lld-document default export should embed >= 1 rendered Mermaid PNG in word/media/");
+        assert(!defXml.includes("MERMAID DIAGRAM (SOURCE)"), "lld-document default export fell back to Mermaid source code block");
+      }
       generatedDocxPaths[skill] = docxOut;
       console.log(
         `  OK: ${skill} default export -> DOCX (${fs.statSync(docxOut).size}B), PDF (${fs.statSync(pdfOut).size}B)`
@@ -553,6 +560,76 @@ language: "en"
     assert(!renderedHtml.includes('class="callout"'), "Rendered HTML must not contain class=\"callout\"");
     assert(renderedHtml.includes("<strong>Important:</strong>"), "Rendered HTML missing inline '<strong>Important:</strong>'");
     console.log("  OK: legacy > [!IMPORTANT] renders as plain prose in DOCX (3 tables) & HTML (no callout box) + --check warns");
+
+    // H. Built-in monochrome Mermaid rendering test (ADashboard flowchart LR + sequenceDiagram)
+    const mmdMd = path.join(tmpDir, "mermaid-test.md");
+    fs.writeFileSync(
+      mmdMd,
+      `---
+title: "Mermaid Rendering Verification"
+doc_type: "System Documentation"
+doc_id: "SYS-MMD-001"
+version: "1.0"
+date: "2027-01-01"
+author: "Tester"
+language: "en"
+---
+
+# 1. Architecture & Component Map
+
+\`\`\`mermaid
+flowchart LR
+    Browser["Browser"] --> Web["Next.js (web/)"]
+    Web -->|"rewrite /api/*"| API["FastAPI (backend/)"]
+    API --> GenBI["genbi/ planner + validator + engine"]
+    API --> Chat["backend/chat LangGraph"]
+    API --> Pipe["pipelines/ sales, feeds, sop"]
+    GenBI --> LLM["LLM providers"]
+    Chat --> LLM
+    Chat --> GenBI
+    API --> SB["Supabase Postgres + Storage + pgvector"]
+    Pipe --> SB
+    GenBI -.->|optional| OS["OpenSearch"]
+    Chat -.->|optional| LF["Langfuse"]
+\`\`\`
+
+# 2. Request Sequence
+
+\`\`\`mermaid
+sequenceDiagram
+    participant B as Browser
+    participant W as Next.js
+    participant A as FastAPI
+    B->>W: GET /api/dashboard
+    W->>A: Rewrite /api/*
+    A-->>W: 200 JSON
+    W-->>B: Render UI
+\`\`\`
+`,
+      "utf8"
+    );
+    const mmdDir = path.join(tmpDir, "mermaid-out");
+    const mmdRes = runNode(asmExporter, [mmdMd, "--format", "both", "--out", mmdDir]);
+    assert(mmdRes.status === 0, `mermaid-test export failed:\n${mmdRes.stderr}\n${mmdRes.stdout}`);
+    assert(!/mermaid.*(fail|not found|unavailable|code block)/i.test(mmdRes.stdout), `Unexpected Mermaid warning:\n${mmdRes.stdout}`);
+    const mmdDocx = path.join(mmdDir, "mermaid-test.docx");
+    const mmdPdf = path.join(mmdDir, "mermaid-test.pdf");
+    await assertDocxIntegrity(mmdDocx, JSZip, { expectMonochrome: true, expectSingleToc: true });
+    const mmdZip = await JSZip.loadAsync(fs.readFileSync(mmdDocx));
+    const mmdXml = await mmdZip.file("word/document.xml").async("string");
+    assert(!mmdXml.includes("MERMAID DIAGRAM (SOURCE)"), "mermaid-test.docx fell back to MERMAID DIAGRAM (SOURCE)");
+    const mmdPngs = Object.keys(mmdZip.files).filter(
+      (f) => /^word\/media\/.*\.png$/i.test(f) && !mmdZip.files[f].dir
+    );
+    assert(mmdPngs.length === 2, `Expected 2 embedded Mermaid PNGs in mermaid-test.docx, found ${mmdPngs.length}`);
+    for (const p of mmdPngs) {
+      const buf = await mmdZip.file(p).async("nodebuffer");
+      assert(buf.length > 2000, `Embedded Mermaid PNG too small (${buf.length}B): ${p}`);
+    }
+    assert(fs.existsSync(mmdPdf) && fs.statSync(mmdPdf).size > 10000, "mermaid-test.pdf missing or too small");
+    console.log(
+      `  OK: built-in Mermaid renderer embedded ${mmdPngs.length} PNGs (flowchart LR + sequenceDiagram) -> DOCX (${fs.statSync(mmdDocx).size}B), PDF (${fs.statSync(mmdPdf).size}B)`
+    );
   } finally {
     fs.rmSync(tmpDir, { recursive: true, force: true });
   }

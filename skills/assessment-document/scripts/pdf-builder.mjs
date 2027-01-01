@@ -668,7 +668,6 @@ export function renderHtmlDocument(parsed, { mermaidImages = new Map(), options 
     max-width: 100%;
     max-height: 460px;
     height: auto;
-    border: 0.5pt solid #D4D4D4;
   }
   .figure figcaption {
     font-size: 8pt;
