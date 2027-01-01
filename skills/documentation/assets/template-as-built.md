@@ -65,8 +65,7 @@ flowchart TB
 
 # 5. Access, Credentials & License Handover
 
-> [!CAUTION]
-> Do NOT store plaintext passwords, API keys, or private certificates inside this document. Reference secret manager / PAM paths only.
+**Security Handling:** Do NOT store plaintext passwords, API keys, or private certificates inside this document. Reference secret manager / PAM paths only.
 
 | Item | Vault / PAM Path / Group | Owner Transferred To | Expiry / Renewal Date | Notes |
 |---|---|---|---|---|

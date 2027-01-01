@@ -5,16 +5,6 @@ import { spawnSync } from "node:child_process";
 import { pathToFileURL } from "node:url";
 import { getCalloutTitle, getLabels } from "./markdown-parser.mjs";
 
-const CALLOUT_CSS = {
-  NOTE: { border: "#555555", bg: "#F7F7F7", title: "#222222" },
-  TIP: { border: "#555555", bg: "#F7F7F7", title: "#222222" },
-  IMPORTANT: { border: "#222222", bg: "#F2F2F2", title: "#111111" },
-  WARNING: { border: "#333333", bg: "#EFEFEF", title: "#111111" },
-  CAUTION: { border: "#111111", bg: "#EAEAEA", title: "#000000" },
-  CRITICAL: { border: "#000000", bg: "#E5E5E5", title: "#000000" },
-  ROLLBACK: { border: "#000000", bg: "#E5E5E5", title: "#000000" },
-};
-
 function findOnPath(candidates) {
   const probeCmd = process.platform === "win32" ? "where" : "which";
   for (const name of candidates) {
@@ -199,12 +189,13 @@ export function renderHtmlDocument(parsed, { mermaidImages = new Map(), options 
       case "blockquote":
         return `<blockquote>${(blk.blocks || []).map(renderBlockHtml).join("\n")}</blockquote>`;
       case "callout": {
-        const c = CALLOUT_CSS[blk.variant] || CALLOUT_CSS.NOTE;
         const title = getCalloutTitle(blk.variant, meta.language);
-        return `<div class="callout" style="border-left-color:${c.border};background:${c.bg};">
-  <div class="callout-title" style="color:${c.title};">${escapeHtml(title)}</div>
-  <div class="callout-body">${(blk.blocks || []).map(renderBlockHtml).join("\n")}</div>
-</div>`;
+        const blocks = Array.isArray(blk.blocks) ? blk.blocks : [];
+        if (blocks.length > 0 && blocks[0].type === "paragraph") {
+          const rest = blocks.length > 1 ? `\n${blocks.slice(1).map(renderBlockHtml).join("\n")}` : "";
+          return `<p><strong>${escapeHtml(title)}:</strong> ${renderInline(blocks[0].tokens)}</p>${rest}`;
+        }
+        return `<p><strong>${escapeHtml(title)}:</strong></p>\n${blocks.map(renderBlockHtml).join("\n")}`;
       }
       case "list":
         return renderListHtml(blk);
@@ -462,7 +453,6 @@ export function renderHtmlDocument(parsed, { mermaidImages = new Map(), options 
     flex-direction: column;
     justify-content: space-between;
     height: ${pageSizeCss === "Letter" ? "251mm" : "268mm"};
-    border: 0.75pt solid ${secondary};
     padding: 22pt 36pt 20pt 36pt;
     page-break-after: always;
     break-after: page;
@@ -609,29 +599,12 @@ export function renderHtmlDocument(parsed, { mermaidImages = new Map(), options 
     vertical-align: top;
   }
   table.data-table tbody tr:nth-child(even) td { background: #F7F7F7; }
-  .callout {
-    border: 0.6pt solid #D4D4D4;
-    border-left: 4pt solid #333333;
-    border-radius: 3pt;
-    padding: 8pt 11pt;
-    margin: 9pt 0;
-    break-inside: avoid;
-    page-break-inside: avoid;
-  }
-  .callout-title {
-    font-size: 8.5pt;
-    font-weight: 700;
-    letter-spacing: 0.4px;
-    margin-bottom: 3pt;
-  }
-  .callout-body p:last-child { margin-bottom: 0; }
   blockquote {
-    border-left: 3pt solid ${secondary};
-    padding: 4pt 10pt;
+    border-left: 2pt solid #CCCCCC;
+    padding: 2pt 10pt;
     margin: 8pt 0;
     color: #444444;
     font-style: italic;
-    background: #F7F7F7;
   }
   .code-block {
     background: #F5F5F5;

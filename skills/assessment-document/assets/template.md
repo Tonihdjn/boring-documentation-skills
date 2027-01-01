@@ -25,8 +25,7 @@ revision_history:
 
 This assessment evaluates the current state (*As-Is*) of **[TBD: Target Systems / Scope]** against target operational, security, resilience, and scalability objectives (*To-Be*). Data was collected between **[TBD: Start Date]** and **[TBD: End Date]** through **[TBD: workshops, config exports, metrics review, codebase review]**.
 
-> [!IMPORTANT]
-> Overall Assessment Posture: **[TBD: Overall Rating — e.g., Level 2 / Repeatable]**. Immediate focus is required on **[TBD: top priority area]** to reduce downtime and compliance exposure.
+**Overall Assessment Posture:** **[TBD: Overall Rating — e.g., Level 2 / Repeatable]**. Immediate focus is required on **[TBD: top priority area]** to reduce downtime and compliance exposure.
 
 ## Finding Summary
 
@@ -130,8 +129,7 @@ flowchart LR
 - **Recommended Remediation**: [TBD]
 - **Verification Criteria**: [TBD: How closure will be tested and evidenced]
 
-> [!WARNING]
-> Do not close any **Critical** or **High** finding without documented verification evidence reviewed by the system owner.
+**Closure Requirement:** Do not close any **Critical** or **High** finding without documented verification evidence reviewed by the system owner.
 
 # 7. Risk Matrix & Maturity Assessment
 

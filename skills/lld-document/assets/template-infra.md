@@ -90,8 +90,7 @@ flowchart TB
 | [TBD: app-01/02] | [TBD] | [TBD] | [TBD] | [TBD] | [TBD] | Cluster / ASG |
 | [TBD: db-01/02] | [TBD] | [TBD] | [TBD] | [TBD] | [TBD] | Primary-Replica |
 
-> [!NOTE]
-> Sizing includes **[TBD: e.g., 30%]** headroom for peak load and 12-month projected growth.
+**Sizing Headroom:** Sizing includes **[TBD: e.g., 30%]** headroom for peak load and 12-month projected growth.
 
 # 5. High Availability, Backup & Disaster Recovery
 

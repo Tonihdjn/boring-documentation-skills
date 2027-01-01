@@ -75,13 +75,13 @@ export function getLabels(language = "en") {
 }
 
 const CALLOUT_TITLES = {
-  NOTE: { en: "NOTE", id: "CATATAN" },
-  TIP: { en: "TIP", id: "TIPS" },
-  IMPORTANT: { en: "IMPORTANT", id: "PENTING" },
-  WARNING: { en: "WARNING", id: "PERINGATAN" },
-  CAUTION: { en: "CAUTION", id: "HATI-HATI" },
-  CRITICAL: { en: "CRITICAL", id: "KRITIS" },
-  ROLLBACK: { en: "ROLLBACK", id: "ROLLBACK / PEMULIHAN" },
+  NOTE: { en: "Note", id: "Catatan" },
+  TIP: { en: "Tip", id: "Tips" },
+  IMPORTANT: { en: "Important", id: "Penting" },
+  WARNING: { en: "Warning", id: "Peringatan" },
+  CAUTION: { en: "Caution", id: "Perhatian" },
+  CRITICAL: { en: "Critical", id: "Kritis" },
+  ROLLBACK: { en: "Rollback", id: "Rollback" },
 };
 
 export function getCalloutTitle(variant, language = "en") {
@@ -650,8 +650,10 @@ export function auditDocument(parsed, mdPath) {
       if (Array.isArray(t.tokens)) walkInline(t.tokens);
     }
   };
+  let calloutCount = 0;
   const walkBlocks = (blocks = []) => {
     for (const b of blocks) {
+      if (b.type === "callout") calloutCount += 1;
       if (b.type === "figure") checkImage(b);
       if (Array.isArray(b.tokens)) walkInline(b.tokens);
       if (Array.isArray(b.blocks)) walkBlocks(b.blocks);
@@ -668,6 +670,12 @@ export function auditDocument(parsed, mdPath) {
     }
   };
   walkBlocks(parsed.blocks);
+
+  if (calloutCount > 0) {
+    warnings.push(
+      `Document contains ${calloutCount} callout block(s) ([!NOTE]/[!IMPORTANT]/etc.); prefer plain prose paragraphs or tables for natural enterprise formatting.`
+    );
+  }
 
   // 5. Find [TBD] occurrences with line numbers
   const lines = parsed.rawMarkdown.split(/\r?\n/);

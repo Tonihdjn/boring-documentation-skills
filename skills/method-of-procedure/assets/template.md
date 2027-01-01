@@ -49,8 +49,7 @@ revision_history:
 
 # 3. Go / No-Go Criteria (T-15 Minutes)
 
-> [!IMPORTANT]
-> Do NOT start execution step `EX-01` unless every mandatory Go/No-Go item below is marked **PASS**.
+Do NOT start execution step `EX-01` unless every mandatory Go/No-Go item below is marked **PASS**.
 
 | # | Criterion | Required Evidence | Status |
 |:---:|---|---|:---:|
@@ -79,8 +78,7 @@ revision_history:
 
 # 6. Step-by-Step Execution Procedure
 
-> [!WARNING]
-> Stop immediately and notify the Change Lead if ANY step fails twice or returns unexpected output. Do not improvise undocumented commands in production.
+**Execution Stop Rule:** Stop immediately and notify the Change Lead if ANY step fails twice or returns unexpected output. Do not improvise undocumented commands in production.
 
 | Step ID | Target | PIC | Est. | Exact Command / Action | Expected Output / Verification | RB Ref | Status |
 |---|---|---|:---:|---|---|:---:|:---:|
@@ -89,8 +87,7 @@ revision_history:
 | **EX-03** | [TBD] | Executor | 10m | `[TBD: apply upgrade / config / deployment]` | Exit code `0`, no fatal errors in logs | RB-03 | [ ] PASS / [ ] FAIL |
 | **EX-04** | [TBD] | Executor | 5m | `[TBD: restart / reload / re-enable traffic]` | Service healthy; target version active | RB-04 | [ ] PASS / [ ] FAIL |
 
-> [!CRITICAL]
-> **POINT OF NO RETURN (PoNR)**: **[TBD: Step ID — e.g., EX-03 destructive schema change]**. After this step begins, simple rollback is no longer possible without restoring data/reconciling transactions. Obtain explicit **Change Lead verbal + written GO** in the war-room before proceeding.
+**Point of No Return (PoNR):** **[TBD: Step ID — e.g., EX-03 destructive schema change]**. After this step begins, simple rollback is no longer possible without restoring data/reconciling transactions. Obtain explicit **Change Lead verbal + written GO** in the war-room before proceeding.
 
 # 7. Post-Check & Smoke Tests
 
@@ -102,11 +99,11 @@ revision_history:
 
 # 8. Rollback / Backout Plan
 
-> [!ROLLBACK]
-> **Trigger rollback immediately if ANY condition occurs:**
-> 1. Any execution step (`EX-xx`) fails twice and cannot be safely resolved within 10 minutes.
-> 2. Post-check `PS-01`–`PS-03` fails (error rate > **[TBD: e.g., 2%]** or core flow broken).
-> 3. **Rollback Cutoff Time** (`[TBD: HH:MM TZ]`) is reached before execution completes.
+**Rollback Triggers:** Trigger rollback immediately if any of the following conditions occur:
+
+1. Any execution step (`EX-xx`) fails twice and cannot be safely resolved within 10 minutes.
+2. Post-check `PS-01`–`PS-03` fails (error rate > **[TBD: e.g., 2%]** or core flow broken).
+3. **Rollback Cutoff Time** (`[TBD: HH:MM TZ]`) is reached before execution completes.
 
 | Step ID | Target | PIC | Est. | Exact Rollback Command / Action | Expected Output / Verification | Status |
 |---|---|---|:---:|---|---|:---:|

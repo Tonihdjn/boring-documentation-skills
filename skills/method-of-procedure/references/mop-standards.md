@@ -32,7 +32,7 @@ All critical Go/No-Go rows must be `PASS` before executing step `EX-01`:
 - Out-of-band access (console/iLO/SSM) verified if network/OS changes are in scope
 
 ## 4. Point of No Return (PoNR)
-Explicitly mark the **exact step** after which simple rollback is no longer safe (e.g., destructive schema drop, irreversible firmware upgrade, split-brain write traffic after cutover). Insert a `> [!CRITICAL]` callout immediately BEFORE that step and mandate an explicit Lead Go-ahead pause.
+Explicitly mark the **exact step** after which simple rollback is no longer safe (e.g., destructive schema drop, irreversible firmware upgrade, split-brain write traffic after cutover). State the Point of No Return clearly in a bold lead-in paragraph immediately BEFORE that step (never use a shaded callout box) and mandate an explicit Lead Go-ahead pause.
 
 ## 5. Secrets & Safety Hygiene
 - NEVER embed real passwords, bearer tokens, SSH private keys, or live webhook secrets inside an MOP.

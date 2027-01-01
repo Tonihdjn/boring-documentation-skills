@@ -10,5 +10,6 @@ Verify before exporting final `.docx`/`.pdf`:
 - [ ] **Infra/Cloud profile**: Naming convention, IP/VLAN table, least-privilege Firewall/Port matrix, Sizing table, HA/DR (RPO/RTO), Backup policy, Hardening, and BOM are complete.
 - [ ] **Software/App profile**: Component boundaries, Sequence diagram, API/Event contracts, DB schema & indexes, Resilience/Retry/DLQ, Config/Env table, AuthN/AuthZ, and SLOs are complete.
 - [ ] Key trade-offs are captured as Architecture Decision Records (ADRs).
+- [ ] No AI-style callout/admonition boxes (`> [!NOTE]`, `> [!IMPORTANT]`, `> [!WARNING]`, etc.) appear anywhere in the document.
 - [ ] `node scripts/export-doc.mjs <file.md> --check` passes with zero errors.
 - [ ] Remaining `[TBD: ...]` items are summarized for the user in the final response.

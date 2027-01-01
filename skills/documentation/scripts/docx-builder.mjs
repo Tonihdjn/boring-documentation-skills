@@ -2,16 +2,6 @@ import fs from "node:fs";
 import path from "node:path";
 import { getCalloutTitle, getLabels, hexNoHash } from "./markdown-parser.mjs";
 
-const CALLOUT_STYLES = {
-  NOTE: { border: "555555", fill: "F7F7F7", title: "222222" },
-  TIP: { border: "555555", fill: "F7F7F7", title: "222222" },
-  IMPORTANT: { border: "222222", fill: "F2F2F2", title: "111111" },
-  WARNING: { border: "333333", fill: "EFEFEF", title: "111111" },
-  CAUTION: { border: "111111", fill: "EAEAEA", title: "000000" },
-  CRITICAL: { border: "000000", fill: "E5E5E5", title: "000000" },
-  ROLLBACK: { border: "000000", fill: "E5E5E5", title: "000000" },
-};
-
 const INCH_TO_TWIP = 1440;
 const INCH_TO_PX = 96;
 
@@ -163,7 +153,6 @@ export async function buildDocxBuffer(parsed, { docx, mermaidImages = new Map(),
 
   const noBorder = { style: BorderStyle.NONE, size: 0, color: "FFFFFF" };
   const thinBorder = { style: BorderStyle.SINGLE, size: 4, color: "CCCCCC" };
-  const frameBorder = { style: BorderStyle.SINGLE, size: 6, color: secondary };
   const subtleBottom = { style: BorderStyle.SINGLE, size: 6, color: "CCCCCC" };
 
   function renderInline(tokens = [], style = {}) {
@@ -361,75 +350,40 @@ export async function buildDocxBuffer(parsed, { docx, mermaidImages = new Map(),
   }
 
   function renderCallout(variant, innerBlocks = []) {
-    const styleCfg = CALLOUT_STYLES[variant] || CALLOUT_STYLES.NOTE;
     const titleText = getCalloutTitle(variant, meta.language);
-    const cellChildren = [
+    if (innerBlocks.length > 0 && innerBlocks[0].type === "paragraph") {
+      return [
+        new Paragraph({
+          spacing: { before: 30, after: 95, line: 265 },
+          children: [
+            new TextRun({
+              text: `${titleText}: `,
+              font: fontFamily,
+              size: 19,
+              bold: true,
+              color: primary,
+            }),
+            ...renderInline(innerBlocks[0].tokens, { size: 19, color: textColor }),
+          ],
+        }),
+        ...renderBlocks(innerBlocks.slice(1)),
+      ];
+    }
+    return [
       new Paragraph({
-        spacing: { before: 0, after: 60 },
+        spacing: { before: 30, after: 60, line: 265 },
         children: [
           new TextRun({
-            text: titleText,
+            text: `${titleText}:`,
             font: fontFamily,
-            size: 18,
+            size: 19,
             bold: true,
-            color: styleCfg.title,
+            color: primary,
           }),
         ],
       }),
+      ...renderBlocks(innerBlocks),
     ];
-
-    for (const blk of innerBlocks) {
-      if (blk.type === "paragraph") {
-        cellChildren.push(
-          new Paragraph({
-            spacing: { before: 20, after: 50, line: 250 },
-            children: renderInline(blk.tokens, { size: 19, color: textColor }),
-          })
-        );
-      } else if (blk.type === "list") {
-        cellChildren.push(...renderList(blk, 0));
-      } else if (blk.type === "code") {
-        cellChildren.push(
-          new Paragraph({
-            spacing: { before: 40, after: 40 },
-            shading: { type: ShadingType.CLEAR, fill: "FFFFFF" },
-            children: [
-              new TextRun({
-                text: blk.text,
-                font: "Consolas",
-                size: 16,
-                color: "111111",
-              }),
-            ],
-          })
-        );
-      }
-    }
-
-    const tbl = new Table({
-      width: { size: contentWidthTwip, type: WidthType.DXA },
-      columnWidths: [contentWidthTwip],
-      rows: [
-        new TableRow({
-          cantSplit: true,
-          children: [
-            new TableCell({
-              width: { size: contentWidthTwip, type: WidthType.DXA },
-              shading: { type: ShadingType.CLEAR, fill: styleCfg.fill },
-              borders: {
-                top: { style: BorderStyle.SINGLE, size: 4, color: "D4D4D4" },
-                bottom: { style: BorderStyle.SINGLE, size: 4, color: "D4D4D4" },
-                left: { style: BorderStyle.SINGLE, size: 24, color: styleCfg.border },
-                right: { style: BorderStyle.SINGLE, size: 4, color: "D4D4D4" },
-              },
-              margins: { top: 100, bottom: 90, left: 170, right: 150 },
-              children: cellChildren,
-            }),
-          ],
-        }),
-      ],
-    });
-    return [tbl, new Paragraph({ spacing: { before: 0, after: 110 }, children: [] })];
   }
 
   function renderTable(block) {
@@ -835,7 +789,7 @@ export async function buildDocxBuffer(parsed, { docx, mermaidImages = new Map(),
 
   const children = [];
 
-  // Page 1: Framed Executive Monochrome Cover
+  // Page 1: Borderless Executive Monochrome Cover
   if (!noCover) {
     let topRightPara;
     if (brand.logo && !/^https?:/i.test(brand.logo) && fs.existsSync(brand.logo)) {
@@ -1020,7 +974,7 @@ export async function buildDocxBuffer(parsed, { docx, mermaidImages = new Map(),
               new TableCell({
                 width: { size: contentWidthTwip, type: WidthType.DXA },
                 verticalAlign: VerticalAlign.TOP,
-                borders: { top: frameBorder, left: frameBorder, right: frameBorder, bottom: noBorder },
+                borders: { top: noBorder, left: noBorder, right: noBorder, bottom: noBorder },
                 margins: { top: 260, bottom: 120, left: 420, right: 420 },
                 children: [topRightPara],
               }),
@@ -1033,7 +987,7 @@ export async function buildDocxBuffer(parsed, { docx, mermaidImages = new Map(),
               new TableCell({
                 width: { size: contentWidthTwip, type: WidthType.DXA },
                 verticalAlign: VerticalAlign.CENTER,
-                borders: { top: noBorder, left: frameBorder, right: frameBorder, bottom: noBorder },
+                borders: { top: noBorder, left: noBorder, right: noBorder, bottom: noBorder },
                 margins: { top: 120, bottom: 120, left: 520, right: 520 },
                 children: heroChildren,
               }),
@@ -1046,7 +1000,7 @@ export async function buildDocxBuffer(parsed, { docx, mermaidImages = new Map(),
               new TableCell({
                 width: { size: contentWidthTwip, type: WidthType.DXA },
                 verticalAlign: VerticalAlign.BOTTOM,
-                borders: { top: noBorder, left: frameBorder, right: frameBorder, bottom: frameBorder },
+                borders: { top: noBorder, left: noBorder, right: noBorder, bottom: noBorder },
                 margins: { top: 120, bottom: 220, left: 420, right: 420 },
                 children: [
                   new Paragraph({

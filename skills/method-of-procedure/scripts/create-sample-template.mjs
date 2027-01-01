@@ -40,7 +40,6 @@ export async function createSampleTemplateBuffer({ docx }) {
   const contentWidthTwip = pageWidthTwip - marginTwip * 2;
   const contentHeightTwip = pageHeightTwip - marginTwip * 2;
   const thinBorder = { style: BorderStyle.SINGLE, size: 4, color: "CCCCCC" };
-  const frameBorder = { style: BorderStyle.SINGLE, size: 6, color: "333333" };
   const noBorder = { style: BorderStyle.NONE, size: 0, color: "FFFFFF" };
 
   const metaRows = [
@@ -215,7 +214,7 @@ export async function createSampleTemplateBuffer({ docx }) {
           }),
         },
         children: [
-          // Page 1: Framed Executive Monochrome Cover
+          // Page 1: Borderless Executive Monochrome Cover
           new Table({
             width: { size: contentWidthTwip, type: WidthType.DXA },
             columnWidths: [contentWidthTwip],
@@ -228,7 +227,7 @@ export async function createSampleTemplateBuffer({ docx }) {
                   new TableCell({
                     width: { size: contentWidthTwip, type: WidthType.DXA },
                     verticalAlign: VerticalAlign.TOP,
-                    borders: { top: frameBorder, left: frameBorder, right: frameBorder, bottom: noBorder },
+                    borders: { top: noBorder, left: noBorder, right: noBorder, bottom: noBorder },
                     margins: { top: 260, bottom: 120, left: 420, right: 420 },
                     children: [
                       new Paragraph({
@@ -256,7 +255,7 @@ export async function createSampleTemplateBuffer({ docx }) {
                   new TableCell({
                     width: { size: contentWidthTwip, type: WidthType.DXA },
                     verticalAlign: VerticalAlign.CENTER,
-                    borders: { top: noBorder, left: frameBorder, right: frameBorder, bottom: noBorder },
+                    borders: { top: noBorder, left: noBorder, right: noBorder, bottom: noBorder },
                     margins: { top: 120, bottom: 120, left: 520, right: 520 },
                     children: [
                       new Paragraph({
@@ -358,7 +357,7 @@ export async function createSampleTemplateBuffer({ docx }) {
                   new TableCell({
                     width: { size: contentWidthTwip, type: WidthType.DXA },
                     verticalAlign: VerticalAlign.BOTTOM,
-                    borders: { top: noBorder, left: frameBorder, right: frameBorder, bottom: frameBorder },
+                    borders: { top: noBorder, left: noBorder, right: noBorder, bottom: noBorder },
                     margins: { top: 120, bottom: 220, left: 420, right: 420 },
                     children: [
                       new Paragraph({

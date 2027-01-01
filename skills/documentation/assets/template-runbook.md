@@ -34,8 +34,7 @@ revision_history:
 
 # 2. Start, Stop & Restart Procedures
 
-> [!WARNING]
-> Always confirm active incident context and traffic drain requirements before restarting production nodes.
+**Pre-Restart Check:** Always confirm active incident context and traffic drain requirements before restarting production nodes.
 
 | Action | Order | Target | Exact Command | Verification Command |
 |---|:---:|---|---|---|

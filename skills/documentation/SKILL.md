@@ -25,6 +25,7 @@ Produce clear, audience-tailored technical and operational documentation exporte
 2. **Never Leak Real Secrets**: Document secret *locations* (e.g., Vault path, PAM group, env var name) — never plaintext passwords or API keys.
 3. **Grill-Me Before Drafting**: Complete the mode-specific interview in `references/grill-me-guide.md` first (unless the user explicitly invokes the skip escape hatch).
 4. **Adaptive Format**: Mirror the user's reference `.docx`/`.pdf`/`.md` example if supplied; otherwise use the standard template matching the selected mode.
+5. **Natural Human-Authored Style (No Callout Boxes)**: Never use Markdown alert/callout boxes (`> [!NOTE]`, `> [!TIP]`, `> [!IMPORTANT]`, `> [!WARNING]`, `> [!CAUTION]`, `> [!CRITICAL]`, `> [!ROLLBACK]`) or shaded highlight boxes — they make deliverables look AI-generated. Write key takeaways, warnings, gates, prerequisites, and rollback triggers directly as normal, concise paragraphs (optionally with an inline bold lead-in such as `**Overall Assessment Posture:**` or `**Rollback Trigger:**`) or structured tables.
 
 ---
 

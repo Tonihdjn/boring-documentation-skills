@@ -18,6 +18,7 @@ Produce build-ready, unambiguous **Low-Level Design (LLD)** documents adaptable 
 2. **Grill-Me Before Drafting**: Always complete the adaptive interview in `references/grill-me-guide.md` first (unless the user explicitly invokes the skip escape hatch).
 3. **Implementation-Ready Detail**: An engineer who was not in the design meeting should be able to provision or implement the system directly from this LLD without guessing parameters.
 4. **Adaptive Format**: Mirror the user's reference `.docx`/`.pdf`/`.md` example if supplied; otherwise select `assets/template-infra.md` (Infra/Cloud/Network), `assets/template-software.md` (Software/App), or combine both for Hybrid.
+5. **Natural Human-Authored Style (No Callout Boxes)**: Never use Markdown alert/callout boxes (`> [!NOTE]`, `> [!TIP]`, `> [!IMPORTANT]`, `> [!WARNING]`, `> [!CAUTION]`, `> [!CRITICAL]`, `> [!ROLLBACK]`) or shaded highlight boxes — they make deliverables look AI-generated. Write key takeaways, warnings, gates, prerequisites, and rollback triggers directly as normal, concise paragraphs (optionally with an inline bold lead-in such as `**Overall Assessment Posture:**` or `**Rollback Trigger:**`) or structured tables.
 
 ---
 

@@ -18,6 +18,7 @@ Produce evidence-backed, executive-ready **Assessment Documents** for IT Infrast
 2. **Grill-Me Before Drafting**: Do NOT immediately write the final assessment document. Always complete the discovery interview in `references/grill-me-guide.md` first (unless the user explicitly invokes the skip escape hatch).
 3. **Evidence-Linked Findings**: Every finding must cite concrete evidence (file, command output, interview note, config snapshot, or `[TBD: evidence]`) and link to business/technical impact.
 4. **Adaptive Structure**: Follow the user's reference `.docx`/`.pdf`/`.md` example if provided; otherwise use the built-in standard in `assets/template.md`.
+5. **Natural Human-Authored Style (No Callout Boxes)**: Never use Markdown alert/callout boxes (`> [!NOTE]`, `> [!TIP]`, `> [!IMPORTANT]`, `> [!WARNING]`, `> [!CAUTION]`, `> [!CRITICAL]`, `> [!ROLLBACK]`) or shaded highlight boxes — they make deliverables look AI-generated. Write key takeaways, warnings, gates, prerequisites, and rollback triggers directly as normal, concise paragraphs (optionally with an inline bold lead-in such as `**Overall Assessment Posture:**` or `**Rollback Trigger:**`) or structured tables.
 
 ---
 

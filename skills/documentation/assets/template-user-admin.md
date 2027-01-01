@@ -65,8 +65,7 @@ Welcome to **[TBD: Application Name]**. This guide helps both **end users** and 
 
 # 4. Administrator Guide
 
-> [!NOTE]
-> Administrator actions are recorded in the system audit log. Follow least-privilege principles when assigning admin roles.
+**Audit & Access Policy:** Administrator actions are recorded in the system audit log. Follow least-privilege principles when assigning admin roles.
 
 ## 4.1 User & Role Management
 1. **Provision a New User**: [TBD: Exact admin menu path, required fields, role assignment]

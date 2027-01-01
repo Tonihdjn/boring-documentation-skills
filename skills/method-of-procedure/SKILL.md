@@ -18,6 +18,7 @@ Produce **zero-ambiguity, CAB-ready Method of Procedure (MOP)** documents for in
 2. **Zero Hallucination**: Never guess hostnames, IPs, cluster names, credentials, SQL statements, CLI flags, maintenance times, or phone numbers. Unknown values MUST be marked `[TBD: description]`.
 3. **Strict Rollback Discipline**: Every MOP must explicitly state **Go/No-Go criteria**, **Rollback triggers**, **Point of No Return (PoNR)**, and **step-by-step rollback procedures** aligned with execution steps.
 4. **Grill-Me Before Drafting**: Complete the strict discovery interview in `references/grill-me-guide.md` first (unless the user explicitly invokes the skip escape hatch).
+5. **Natural Human-Authored Style (No Callout Boxes)**: Never use Markdown alert/callout boxes (`> [!NOTE]`, `> [!TIP]`, `> [!IMPORTANT]`, `> [!WARNING]`, `> [!CAUTION]`, `> [!CRITICAL]`, `> [!ROLLBACK]`) or shaded highlight boxes — they make deliverables look AI-generated. Write key takeaways, warnings, gates, prerequisites, and rollback triggers directly as normal, concise paragraphs (optionally with an inline bold lead-in such as `**Overall Assessment Posture:**` or `**Rollback Trigger:**`) or structured tables.
 
 ---
 
@@ -57,7 +58,7 @@ Wait for user confirmation before Phase 4.
 
 ### Phase 4 — Author Markdown & Quality Audit
 1. Draft the MOP using `assets/template.md` (or the mirrored outline), `references/mop-standards.md`, and `references/rollback-patterns.md`.
-2. Highlight risky actions with `> [!WARNING]` / `> [!CRITICAL]` and rollback triggers with `> [!ROLLBACK]`.
+2. State risky actions, Point of No Return (PoNR), and rollback triggers directly in plain paragraphs with bold inline lead-ins or structured tables — never use callout/admonition boxes.
 3. Never embed real plaintext passwords, API tokens, or private keys — reference secret manager paths or placeholders (`<DB_PASSWORD>`).
 4. Run the automated audit (also checks for recommended MOP sections):
    ```bash

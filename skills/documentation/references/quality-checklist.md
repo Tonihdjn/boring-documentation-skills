@@ -11,5 +11,6 @@ Verify before final `.docx`/`.pdf` export:
   - `system-docs`: Architecture diagram, Repo/Component map, Deployment, Config/Env table, Integrations, Limitations.
   - `runbook`: Service Card, Routine Tasks, Symptom → Diagnosis → Fix → Verify → Escalate playbooks, Escalation Matrix.
   - `user-admin`: Role Matrix, Goal-based step-by-step tasks with exact UI labels, Admin section, FAQ, Support SLA.
+- [ ] No AI-style callout/admonition boxes (`> [!NOTE]`, `> [!IMPORTANT]`, `> [!WARNING]`, etc.) appear anywhere in the document.
 - [ ] `node scripts/export-doc.mjs <file.md> --check` passes with zero errors (no broken image paths).
 - [ ] Open `[TBD: ...]` markers reported cleanly to the user.

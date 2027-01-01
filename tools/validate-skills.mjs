@@ -5,6 +5,8 @@ import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { loadDeps } from "../engine/deps.mjs";
+import { parseDocument } from "../engine/markdown-parser.mjs";
+import { renderHtmlDocument } from "../engine/pdf-builder.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "..");
@@ -222,12 +224,49 @@ async function assertDocxIntegrity(docxPath, JSZip, { expectNoPlaceholders = fal
   }
 }
 
-async function runExportTests(skills, JSZip) {
+function assertBorderlessCoverTable(docXml, label) {
+  const start = docXml.search(/<w:tbl(?:\s|>)/);
+  assert(start !== -1, `${label}: missing cover layout <w:tbl>`);
+  let depth = 0;
+  let pos = start;
+  let end = -1;
+  while (pos < docXml.length) {
+    const nextOpen = docXml.indexOf("<w:tbl", pos + 1);
+    const nextClose = docXml.indexOf("</w:tbl>", pos);
+    if (nextClose === -1) break;
+    if (
+      nextOpen !== -1 &&
+      nextOpen < nextClose &&
+      [">", " ", "\t", "\r", "\n"].includes(docXml[nextOpen + 6])
+    ) {
+      depth += 1;
+      pos = nextOpen + 6;
+    } else {
+      if (depth === 0) {
+        end = nextClose + "</w:tbl>".length;
+        break;
+      }
+      depth -= 1;
+      pos = nextClose + "</w:tbl>".length;
+    }
+  }
+  assert(end !== -1, `${label}: unclosed cover layout <w:tbl>`);
+  const coverTbl = docXml.slice(start, end);
+  const tcBorders = coverTbl.match(/<w:tcBorders>[\s\S]*?<\/w:tcBorders>/g) || [];
+  for (const b of tcBorders) {
+    assert(
+      !/w:val="single"/i.test(b),
+      `${label}: cover layout table must not have single cell/frame border: ${b}`
+    );
+  }
+}
+
+async function runExportTests(skills, JSZip, { marked, yaml }) {
   console.log("\n[3/3] Running end-to-end export, inspect, branding, and template-merge tests...");
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "boring-docs-test-"));
 
   try {
-    // A. --check on every template markdown across all 4 skills
+    // A. --check on every template markdown across all 4 skills + zero > [! callout markers
     for (const skill of skills) {
       const skillDir = path.join(SKILLS_DIR, skill);
       const exporter = path.join(skillDir, "scripts", "export-doc.mjs");
@@ -236,10 +275,13 @@ async function runExportTests(skills, JSZip) {
         .filter((f) => f.endsWith(".md"));
       assert(templates.length > 0, `No markdown templates in ${skill}/assets/`);
       for (const tpl of templates) {
-        const res = runNode(exporter, [path.join(skillDir, "assets", tpl), "--check"]);
+        const tplPath = path.join(skillDir, "assets", tpl);
+        const tplContent = fs.readFileSync(tplPath, "utf8");
+        assert(!/>\s*\[!/m.test(tplContent), `Template ${skill}/assets/${tpl} must not contain '> [!' callout markers`);
+        const res = runNode(exporter, [tplPath, "--check"]);
         assert(res.status === 0, `--check failed for ${skill}/assets/${tpl}:\n${res.stderr}\n${res.stdout}`);
       }
-      console.log(`  OK: --check passed on ${templates.length} template(s) in ${skill}`);
+      console.log(`  OK: --check passed on ${templates.length} template(s) in ${skill} (no callout boxes)`);
     }
 
     // B. --inspect (text & JSON) on starter corporate-template.docx
@@ -277,7 +319,8 @@ async function runExportTests(skills, JSZip) {
       tocPos !== -1 && tocPos < docCtrlPos && docCtrlPos < verHistPos && verHistPos < contentPos,
       `Expected corporate-template.docx order TOC < Document Control < Version History < {{CONTENT}} (got ${tocPos}, ${docCtrlPos}, ${verHistPos}, ${contentPos})`
     );
-    console.log(`  OK: --inspect detected ${inspectObj.placeholders.length} placeholders & mode=placeholder (monochrome framed cover, no left bar, 4-page TOC -> Doc Control/Version History -> {{CONTENT}})`);
+    assertBorderlessCoverTable(corpDocXml, "corporate-template.docx");
+    console.log(`  OK: --inspect detected ${inspectObj.placeholders.length} placeholders & mode=placeholder (monochrome borderless cover, no left bar, 4-page TOC -> Doc Control/Version History -> {{CONTENT}})`);
 
     // C. Default --format both export for all 4 skills
     const sampleBySkill = {
@@ -308,6 +351,9 @@ async function runExportTests(skills, JSZip) {
         expectTocBefore: "Document Control",
         expectPopulatedToc: true,
       });
+      const defZip = await JSZip.loadAsync(fs.readFileSync(docxOut));
+      const defXml = await defZip.file("word/document.xml").async("string");
+      assertBorderlessCoverTable(defXml, `${skill}:template.docx`);
       generatedDocxPaths[skill] = docxOut;
       console.log(
         `  OK: ${skill} default export -> DOCX (${fs.statSync(docxOut).size}B), PDF (${fs.statSync(pdfOut).size}B)`
@@ -469,13 +515,51 @@ Scope details.
     console.log(
       `  OK: --template replace-body merge -> DOCX (${fs.statSync(rbDocx).size}B), PDF (${fs.statSync(rbPdf).size}B)`
     );
+
+    // G. Regression check: legacy > [!IMPORTANT] renders as plain prose (no shaded callout box/table)
+    const calloutMd = path.join(tmpDir, "callout-plain.md");
+    const calloutMdText = `---
+title: "Plain Prose Callout Fallback Test"
+doc_type: "Assessment Document"
+doc_id: "TEST-001"
+version: "1.0"
+date: "2027-01-01"
+author: "Tester"
+language: "en"
+---
+
+# 1. Summary
+
+> [!IMPORTANT]
+> Plain prose check.
+`;
+    fs.writeFileSync(calloutMd, calloutMdText, "utf8");
+    const calloutCheck = runNode(asmExporter, [calloutMd, "--check"]);
+    assert(calloutCheck.status === 0, `callout-plain --check failed:\n${calloutCheck.stderr}\n${calloutCheck.stdout}`);
+    assert(calloutCheck.stdout.includes("callout block(s)"), "Expected --check warning for legacy callout syntax");
+    const calloutDir = path.join(tmpDir, "callout-plain");
+    const calloutRes = runNode(asmExporter, [calloutMd, "--format", "both", "--out", calloutDir]);
+    assert(calloutRes.status === 0, `callout-plain export failed:\n${calloutRes.stderr}\n${calloutRes.stdout}`);
+    const calloutDocx = path.join(calloutDir, "callout-plain.docx");
+    await assertDocxIntegrity(calloutDocx, JSZip, { expectMonochrome: true, expectSingleToc: true });
+    const cZip = await JSZip.loadAsync(fs.readFileSync(calloutDocx));
+    const cXml = await cZip.file("word/document.xml").async("string");
+    assertBorderlessCoverTable(cXml, "callout-plain.docx");
+    const tblCount = (cXml.match(/<w:tbl(?:\s|>)/g) || []).length;
+    assert(tblCount === 3, `Expected exactly 3 tables (cover, doc control, version history) with plain prose callout, got ${tblCount}`);
+    assert(cXml.includes("Important:"), "Expected inline 'Important:' lead-in in callout-plain.docx");
+    const parsedCallout = parseDocument(calloutMdText, calloutMd, { marked, yaml });
+    const renderedHtml = renderHtmlDocument(parsedCallout);
+    assert(!renderedHtml.includes('class="callout"'), "Rendered HTML must not contain class=\"callout\"");
+    assert(renderedHtml.includes("<strong>Important:</strong>"), "Rendered HTML missing inline '<strong>Important:</strong>'");
+    console.log("  OK: legacy > [!IMPORTANT] renders as plain prose in DOCX (3 tables) & HTML (no callout box) + --check warns");
   } finally {
     fs.rmSync(tmpDir, { recursive: true, force: true });
   }
 }
 
 async function main() {
-  const { yaml, JSZip } = await loadDeps();
+  const { marked, yaml, JSZip } = await loadDeps();
   const skills = fs
     .readdirSync(SKILLS_DIR, { withFileTypes: true })
     .filter((d) => d.isDirectory())
@@ -486,7 +570,7 @@ async function main() {
   validateSkillSpec(skills, yaml);
   validateSyncParity();
   if (runExportTest) {
-    await runExportTests(skills, JSZip);
+    await runExportTests(skills, JSZip, { marked, yaml });
   }
   console.log("\nALL CHECKS PASSED.");
 }

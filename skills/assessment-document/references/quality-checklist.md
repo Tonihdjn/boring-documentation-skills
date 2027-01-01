@@ -11,5 +11,6 @@ Complete this check before running final `.docx`/`.pdf` export.
 - [ ] *As-Is* vs *To-Be* comparison table uses measurable targets.
 - [ ] Maturity table covers all assessed domains with scores justified by evidence.
 - [ ] Remediation Roadmap maps every Critical/High finding to an action item with Horizon, Effort, Owner, Dependencies, and KPI.
+- [ ] No AI-style callout/admonition boxes (`> [!NOTE]`, `> [!IMPORTANT]`, `> [!WARNING]`, etc.) appear anywhere in the document.
 - [ ] `node scripts/export-doc.mjs <file.md> --check` passes with zero errors (no broken image paths).
 - [ ] All open `[TBD]` markers are listed cleanly in the final delivery message to the user.
